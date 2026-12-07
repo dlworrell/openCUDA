@@ -2,9 +2,11 @@ name: Release
 
 # Catylist ADR-0013 section 5. Dispatched by the owner with a version after
 # the release candidate pull request (fitment -> main) has merged. It
-# refuses unless every check on main's head passed, then parks at the
-# `release` environment until the owner approves. Only the approved job
-# creates the v<version> tag, which ADR-0006 makes immutable.
+# refuses unless every check run and commit status on main's head passed,
+# then parks at the `release` environment until the owner approves. Only the
+# approved job creates the v<version> tag, which ADR-0006 makes immutable.
+# Every refusal is decided by scripts/ci/release_gate.py, which
+# python/tests/test_release_gate.py tests; the steps below only fetch data.
 
 on:
   workflow_dispatch:
@@ -31,61 +33,42 @@ jobs:
     outputs:
       sha: ${{ steps.target.outputs.sha }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Refuse anything but main and a plain version
         env:
           REF: ${{ github.ref }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          if [ "$REF" != "refs/heads/main" ]; then
-            echo "::error::Releases are cut from main only (dispatched from $REF)."
-            exit 1
-          fi
-          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
-            echo "::error::Version must look like 0.1.0 or 0.1.0-rc.1."
-            exit 1
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+          python3 scripts/ci/release_gate.py ref "$REF"
+          python3 scripts/ci/release_gate.py version "$VERSION"
       - name: Refuse an existing tag
         env:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          # --exit-code returns 2 only when no ref matches. Any other non-zero
-          # status (network, auth, a bad remote) means the answer is unknown,
-          # so it refuses rather than reading the failure as "tag absent".
+          # Pass the lookup's exit status on: 2 (no such tag) proceeds, 0 (tag
+          # exists) and anything else (the lookup failed) refuse.
           status=0
           git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null || status=$?
-          case "$status" in
-            0) echo "::error::Tag v$VERSION already exists; release tags are immutable."
-               exit 1 ;;
-            2) echo "Tag v$VERSION does not exist yet." ;;
-            *) echo "::error::git ls-remote failed (exit $status); cannot tell whether v$VERSION exists, so the release is refused."
-               exit 1 ;;
-          esac
+          python3 scripts/ci/release_gate.py tag-lookup "$status" "$VERSION"
       - name: Require every check on main's head to have passed
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           sha=$(git rev-parse HEAD)
-          runs=$(gh api --paginate "repos/$REPO/commits/$sha/check-runs?per_page=100" \
-            --jq '.check_runs[] | select(.name != "Verify main" and .name != "Publish (parks for owner approval)")
-                  | [.name, .status, (.conclusion // "")] | @tsv')
-          if [ -z "$runs" ]; then
-            echo "::error::No check has run on main's head ($sha); nothing proves it is releasable."
-            exit 1
-          fi
-          bad=$(printf '%s\n' "$runs" | awk -F'\t' '$2 != "completed" || ($3 != "success" && $3 != "neutral" && $3 != "skipped")')
-          if [ -n "$bad" ]; then
-            echo "::error::Not every check on main's head ($sha) passed:"
-            printf '%s\n' "$bad"
-            exit 1
-          fi
-          echo "All $(printf '%s\n' "$runs" | wc -l) checks on $sha passed." >> "$GITHUB_STEP_SUMMARY"
+          gh api --paginate "repos/$REPO/commits/$sha/check-runs?per_page=100" \
+            --jq '.check_runs[] | {name, status, conclusion, details_url}' > "$RUNNER_TEMP/check-runs.jsonl"
+          gh api --paginate "repos/$REPO/commits/$sha/status?per_page=100" \
+            --jq '.statuses[] | {context, state}' > "$RUNNER_TEMP/statuses.jsonl"
+          python3 scripts/ci/release_gate.py checks --check-runs "$RUNNER_TEMP/check-runs.jsonl" \
+            --statuses "$RUNNER_TEMP/statuses.jsonl" --run-id "$RUN_ID" --sha "$sha" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record the tested commit
         id: target
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

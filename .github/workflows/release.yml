@@ -28,6 +28,7 @@ jobs:
     name: Verify main
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       checks: read
       contents: read
     outputs:
@@ -66,8 +67,14 @@ jobs:
             --jq '.check_runs[] | {name, status, conclusion, details_url}' > "$RUNNER_TEMP/check-runs.jsonl"
           gh api --paginate "repos/$REPO/commits/$sha/status?per_page=100" \
             --jq '.statuses[] | {context, state}' > "$RUNNER_TEMP/statuses.jsonl"
+          # Every run of this workflow on the commit; their jobs are left out
+          # (see scripts/ci/release_gate.py for why earlier runs must not count).
+          workflow_id=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '.workflow_id')
+          gh api --paginate "repos/$REPO/actions/workflows/$workflow_id/runs?head_sha=$sha&per_page=100" \
+            --jq '.workflow_runs[].id' > "$RUNNER_TEMP/release-runs.txt"
           python3 scripts/ci/release_gate.py checks --check-runs "$RUNNER_TEMP/check-runs.jsonl" \
-            --statuses "$RUNNER_TEMP/statuses.jsonl" --run-id "$RUN_ID" --sha "$sha" \
+            --statuses "$RUNNER_TEMP/statuses.jsonl" --run-id "$RUN_ID" \
+            --release-runs "$RUNNER_TEMP/release-runs.txt" --sha "$sha" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record the tested commit
         id: target

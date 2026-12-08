@@ -18,6 +18,27 @@ openCUDA is pre-alpha compatibility research. Changes should prioritize correctn
 - Prefer deterministic CPU reference implementations for numerical correctness tests.
 - Treat GitHub forms, workflows, moderation policy, routing tables, and governance files as tested engineering artifacts rather than informal configuration.
 
+## File headers
+
+Project-owned Markdown documents start with a header block that records the rights holder, the licence, and a stable file identity:
+
+```markdown
+<!--
+SPDX-FileCopyrightText: <rights holder, as in the existing headers>
+SPDX-License-Identifier: Apache-2.0
+Catalyst-File-ID: urn:uuid:<fresh version 4 UUID>
+-->
+```
+
+- Add the block to every new project-owned document, and keep it as the first lines of the file.
+- Generate a fresh version 4 UUID for each new file, for example with `python -c "import uuid; print(uuid.uuid4())"`, and write it as `urn:uuid:<uuid>`. Never copy a `Catalyst-File-ID` from another file: each ID must be unique within the repository. A file started from a copy of another needs its own new ID.
+- Keep the ID when a file is moved, renamed, or rewritten. The ID identifies the file across those changes; only a new file gets a new one.
+- A file that cannot hold a comment carries the same three lines in a `<file>.license` sidecar next to it, as the REUSE Specification describes.
+- Licence texts live in [`LICENSES/`](LICENSES/), one file per SPDX identifier (for example `LICENSES/Apache-2.0.txt`). An SPDX identifier used in a header needs its text there.
+- Third-party content keeps its upstream copyright and licence. Choosing or changing a licence or rights holder, or adding a header to an existing file that has none, is a licensing decision for the Project Owner: raise it in an issue rather than inside an unrelated change.
+
+SPDX expressions and REUSE are the licence mechanism adopted by Catylist [ADR-0007](https://github.com/dlworrell/Catylist/blob/main/docs/adr/ADR-0007-governed-check-in-and-shared-automation.md) §2.4. The AES file-identity standard that ADR-0007 §4 plans has not been written yet, so until it is, this section and the headers already in the repository are the reference.
+
 ## Collaboration conduct and content
 
 All repository collaboration is governed by [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) and the operational process in [`docs/CONTENT_MODERATION.md`](docs/CONTENT_MODERATION.md).

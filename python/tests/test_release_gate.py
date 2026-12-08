@@ -72,9 +72,51 @@ def test_this_runs_own_jobs_are_excluded_by_run_id_whatever_they_are_called() ->
     own = [run("Verify main", status="in_progress", conclusion=None, url=OWN),
            run("A renamed publish job", status="queued", conclusion=None, url=OWN)]
     assert gate.check_problems([run("build"), *own], [], RUN) == []
-    # The same names in another run are not excluded.
+    # The same names in a run that is not a Release run are not excluded.
     other = run("Verify main", status="in_progress", conclusion=None)
     assert gate.check_problems([run("build"), other], [], RUN) != []
+
+
+EARLIER = "3131"
+EARLIER_URL = f"https://github.com/dlworrell/openCUDA/actions/runs/{EARLIER}/job/7"
+
+
+def test_earlier_release_runs_on_the_commit_do_not_refuse() -> None:
+    # A refused Verify main and a rejected Publish from an earlier Release run.
+    earlier = [run("Verify main", conclusion="failure", url=EARLIER_URL),
+               run("Publish (parks for owner approval)", conclusion="failure", url=EARLIER_URL)]
+    assert gate.check_problems([run("build"), *earlier], [], RUN, [EARLIER]) == []
+    # Without the earlier run's id they would count, which was the defect.
+    assert gate.check_problems([run("build"), *earlier], [], RUN) != []
+
+
+def test_a_failed_unrelated_workflow_still_refuses() -> None:
+    unrelated = run("build", conclusion="failure")
+    problems = gate.check_problems([unrelated], [], RUN, [EARLIER])
+    assert problems == ["build: completed failure"]
+
+
+def test_run_ids_must_be_digits() -> None:
+    with pytest.raises(ValueError):
+        gate.check_problems([run("build")], [], RUN, ["12; rm -rf /"])
+    with pytest.raises(ValueError):
+        gate.check_problems([run("build")], [], "abc")
+
+
+def test_cli_reads_earlier_release_runs(tmp_path: Path) -> None:
+    runs = tmp_path / "runs.jsonl"
+    runs.write_text("\n".join(json.dumps(r) for r in [
+        run("build"), run("Verify main", conclusion="failure", url=EARLIER_URL)]) + "\n")
+    statuses = tmp_path / "statuses.jsonl"
+    statuses.write_text("")
+    release_runs = tmp_path / "release-runs.txt"
+    release_runs.write_text(f"{EARLIER}\n{RUN}\n")
+    refused = cli("checks", "--check-runs", str(runs), "--statuses", str(statuses),
+                  "--run-id", RUN)
+    assert refused.returncode == 1
+    passed = cli("checks", "--check-runs", str(runs), "--statuses", str(statuses),
+                 "--run-id", RUN, "--release-runs", str(release_runs))
+    assert passed.returncode == 0, passed.stdout + passed.stderr
 
 
 def test_commit_statuses_must_succeed() -> None:

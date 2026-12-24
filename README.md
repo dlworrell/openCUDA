@@ -20,7 +20,7 @@ The design is inspired by the compatibility philosophy used by OpenCore/OpenCore
 - Treat multi-GPU installations as distributed devices rather than falsely presenting physically separate memory as one monolithic VRAM pool.
 - Discover PCIe, NUMA, and GPU topology and use that information for scheduling.
 - Minimize CPU/GPU transfers and prefer long-lived device allocations, coarse-grained work units, pinned memory, streams, and peer-to-peer transfers when the topology supports them.
-- Provide future front ends for NumPy and PyTorch, including investigation of PyTorch `PrivateUse1` as an out-of-tree `kepler:` accelerator backend.
+- Provide future front ends for NumPy and PyTorch, testing existing Kepler builds of PyTorch before deciding whether a separate `kepler:` backend (PyTorch `PrivateUse1`) is needed.
 - Remain useful as a general legacy-CUDA compatibility framework as additional GPU generations age out of current toolchains.
 - Treat CI, governance, Issues/Discussions routing, and collaboration moderation as versioned/tested engineering systems.
 

@@ -78,6 +78,8 @@ x = torch.ones((4096, 4096), device="kepler:0")
 
 This would still require openCUDA implementations for allocation, copies, device guards, streams/events, operators, autograd behavior, serialization, and fallback. `PrivateUse1` provides the integration point; it does not automatically make unsupported CUDA operators run on K80s.
 
+Update, December 2026: others have built PyTorch up to 2.4.1 directly for `sm_37`. The [roadmap](ROADMAP.md) now tests such a build first and starts a separate backend only if there is a reason to.
+
 ## 8. Generalization
 
 The long-term idea is larger than the K80. openCUDA can become a compatibility framework in which each retired GPU generation has:

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from scripts.ci.content_policy import load_policy, scan_text
+from scripts.ci.content_policy import load_policy, scan_repository, scan_text
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -60,3 +60,18 @@ def test_policy_file_is_valid_json() -> None:
     policy_path = ROOT / "config" / "content-policy.json"
     document = json.loads(policy_path.read_text(encoding="utf-8"))
     assert document["version"] == 1
+
+
+def test_only_one_copied_skill_is_left_out_of_the_repository_scan(tmp_path: Path) -> None:
+    policy = load_policy(ROOT / "config" / "content-policy.json")
+    skipped = ".agents/skills/documentation-and-adrs/SKILL.md"
+    excluded = policy["repository_scan"]["exclude"]
+    assert [item for item in excluded if item.startswith(".agents")] == [skipped]
+
+    text = (ROOT / skipped).read_text(encoding="utf-8")
+    sibling = ".agents/skills/documentation-and-adrs/OTHER.md"
+    for name in (skipped, sibling):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    # The same text is still found in any other file, so the exception is needed and narrow.
+    assert {finding.source for finding in scan_repository(tmp_path, policy)} == {sibling}

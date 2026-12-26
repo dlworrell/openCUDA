@@ -49,6 +49,8 @@
       "config/content-policy.json",
       "scripts/ci/content_policy.py",
       "python/tests/test_content_policy.py",
+      "config/cubix-web-inventory.json",
+      "config/hpe-dl380p-gen8-assets.json",
       ".git/",
       ".venv/",
       "build/",

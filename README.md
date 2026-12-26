@@ -105,6 +105,13 @@ tests/                  Native tests
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — component model and ABI boundaries
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — compatibility policy and hard architectural limits
 - [`docs/REFERENCE_PLATFORM.md`](docs/REFERENCE_PLATFORM.md) — DL380p/CUBIX/K80 reference node
+- [`docs/LAB_SESSION.md`](docs/LAB_SESSION.md) — everything that still needs the real machine, in order
+- [`docs/PTX_LOWERING.md`](docs/PTX_LOWERING.md) — PTX lowering laboratory
+- [`docs/MEMORY_MODEL.md`](docs/MEMORY_MODEL.md) — buffer states, transfers and managed memory limits
+- [`docs/DRIVER_PROBE.md`](docs/DRIVER_PROBE.md) — developer probe that records CUDA driver calls
+- [`docs/ENERGY_EVIDENCE.md`](docs/ENERGY_EVIDENCE.md) — energy record format and cost calculator
+- [`docs/CUBIX_VENDOR_STATUS.md`](docs/CUBIX_VENDOR_STATUS.md) and [`docs/CUBIX_ASSET_INVENTORY.md`](docs/CUBIX_ASSET_INVENTORY.md) — Cubix support risk and surviving files
+- [`docs/HPE_DL380P_GEN8_PLATFORM.md`](docs/HPE_DL380P_GEN8_PLATFORM.md) — server firmware, drivers and manuals
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — toolchains, build presets, CI, and coding workflow
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — staged implementation plan
 - [`docs/ISSUES_AND_DISCUSSIONS.md`](docs/ISSUES_AND_DISCUSSIONS.md) — intake categories, promotion lifecycle, routing, and bootstrap procedure

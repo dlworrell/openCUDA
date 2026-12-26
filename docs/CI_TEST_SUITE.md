@@ -10,7 +10,7 @@ This document defines the repository verification system. The goal is not only t
 
 ## Test layers
 
-openCUDA uses five complementary layers.
+openCUDA uses six complementary layers.
 
 | Layer | Workflow/tool | Purpose |
 |---|---|---|
@@ -18,6 +18,7 @@ openCUDA uses five complementary layers.
 | Source/repository compliance | `compliance-ci` | Enforce repository hygiene, source-policy, ABI, formatting, static-analysis, sanitizer, GitHub-form, workflow-security, and content-policy checks. |
 | Collaboration moderation | `content-moderation` | Scan new/edited Discussions, comments, Issues, PR descriptions/reviews, and review comments and route violations for human review. |
 | Live repository audit | `repository-audit` | Compare live GitHub settings, labels, categories, and protected-branch state with the repository policy. |
+| Link preservation | `preservation-check` | Once a month, report Cubix files that changed or disappeared. It does not run on pull requests. |
 | Legacy hardware validation | `kepler-hardware-ci` | Public hardware dispatch is blocked; validate CUDA 11.x / `sm_37` locally on reviewed commits. |
 
 These layers are intentionally separate. A source-code failure must not be hidden by a green repository-settings audit, and a community-content violation is not a compiler failure.
@@ -139,6 +140,8 @@ If the author edits the same source object and the re-scan is clean, the associa
 ### Embedded media
 
 The local scanner cannot inspect the pixels/audio of arbitrary images or video. Embedded media therefore produces a `review` finding and a moderator-review task, but not an automatic accusation or deletion. This ensures that explicit media cannot bypass the process while avoiding a blanket ban on legitimate benchmark plots, topology screenshots, or hardware photographs.
+
+A named review bot's own static badge is the one exception; see [Content moderation](CONTENT_MODERATION.md#embedded-media-limitation).
 
 A future external media-classification service may replace the manual media-review step only after a separate privacy/security/accuracy review.
 

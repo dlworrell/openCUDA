@@ -29,7 +29,7 @@ So openCUDA uses these to test hardware and as a baseline, and does not rebuild 
 
 ## Phase 1 — Hardware discovery
 
-First, prove the cards with software that already works. Follow [Hardware execution security](HARDWARE_EXECUTION_SECURITY.md); it applies to other projects' code too.
+First, prove the cards with software that already works. Follow [Hardware execution security](HARDWARE_EXECUTION_SECURITY.md); it applies to other projects' code too. The order of work is in the [lab session guide](LAB_SESSION.md).
 
 - [ ] Finish the cooling and power checks before any load (#38, #41).
 - [ ] Review and pin the llama.cpp commit and the Kepler patches.
@@ -82,8 +82,8 @@ This is the main thing openCUDA can add. It needs the discovery and execution se
 
 - [ ] Define a small versioned operation IR.
 - [ ] Source-level `sm_37` build helper.
-- [ ] Capability database.
-- [ ] Native/lowerable/fallback/unsupported classification.
+- [ ] Capability database. Started: a Kepler profile from published documents, with no device results yet.
+- [x] Native/lowerable/fallback/unsupported classification. See [ADR-0001](adr/ADR-0001-truthful-capability.md).
 - [ ] Replacement-kernel registry.
 - [ ] Compatibility reports emitted during build and at runtime.
 

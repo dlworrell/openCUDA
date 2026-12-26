@@ -34,7 +34,14 @@
     "enabled": true,
     "severity": "review",
     "id": "embedded-media-review",
-    "description": "Images/video cannot be content-classified by the local text scanner and require moderator review."
+    "description": "Images/video cannot be content-classified by the local text scanner and require moderator review.",
+    "trusted_badges": [
+      {
+        "actor": "capy-ai[bot]",
+        "url_prefix": "https://capy.ai/badge/",
+        "reason": "Capy adds a static 'Open in Capy' badge to every review."
+      }
+    ]
   },
   "repository_scan": {
     "extensions": [".c", ".h", ".cpp", ".hpp", ".cc", ".cxx", ".cu", ".cuh", ".S", ".asm", ".py", ".sh", ".cmake", ".yml", ".yaml", ".md", ".toml", ".json", ".txt"],
@@ -42,6 +49,8 @@
       "config/content-policy.json",
       "scripts/ci/content_policy.py",
       "python/tests/test_content_policy.py",
+      "config/cubix-web-inventory.json",
+      "config/hpe-dl380p-gen8-assets.json",
       ".git/",
       ".venv/",
       "build/",

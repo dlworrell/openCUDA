@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-26",
+  "evidence": "compile-only",
+  "note": "Built in a cloud container without a GPU. No module was installed or loaded.",
+  "series_applied_cleanly": true,
+  "series_checksums": "patches/nvidia-r470/PATCH-SHA256SUMS",
+  "builds": [
+    {
+      "evidence": "compile-only",
+      "result": "pass",
+      "kernel_release": "6.12.117+deb13-amd64",
+      "driver": "470.256.02",
+      "patch_upstream_commit": "b68e153b018bb0b5cd4cbd72cb66c84e3b7d18e9",
+      "compiler": "gcc-14 (Ubuntu 14.2.0-4ubuntu2~24.04.2) 14.2.0",
+      "kernel_compiler": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+      "compiler_warnings": 61,
+      "objtool_warnings": 63696,
+      "modules": [
+        {
+          "name": "nvidia",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.12.117+deb13-amd64 SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-modeset",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.12.117+deb13-amd64 SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-drm",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.12.117+deb13-amd64 SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-uvm",
+          "built": true,
+          "version": "",
+          "vermagic": "6.12.117+deb13-amd64 SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-peermem",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.12.117+deb13-amd64 SMP preempt mod_unload modversions"
+        }
+      ],
+      "kernel_packages": {
+        "linux-headers-6.12.117+deb13-amd64_6.12.117-1_amd64.deb": "e6b8a30d6c834fad8e5bd83d7bbe319279ed45f01d663926f886e353e004871a",
+        "linux-headers-6.12.117+deb13-common_6.12.117-1_all.deb": "ac1203a8778a01e09c0ef94d87a3607672c0fc3d5369540c3f1580269b277611",
+        "linux-kbuild-6.12.117+deb13_6.12.117-1_amd64.deb": "821ae105a5e2d04c68ddc1a446b8b3554cb4e4581bf009c4165f94612047e3eb"
+      },
+      "kernel_package_source": "https://deb.debian.org/debian/pool/main/l/linux/"
+    },
+    {
+      "evidence": "compile-only",
+      "result": "pass",
+      "kernel_release": "6.18.71-061871-generic",
+      "driver": "470.256.02",
+      "patch_upstream_commit": "b68e153b018bb0b5cd4cbd72cb66c84e3b7d18e9",
+      "compiler": "gcc-14 (Ubuntu 14.2.0-4ubuntu2~24.04.2) 14.2.0",
+      "kernel_compiler": "x86_64-linux-gnu-gcc-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "compiler_warnings": 505,
+      "objtool_warnings": 0,
+      "modules": [
+        {
+          "name": "nvidia",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.18.71-061871-generic SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-modeset",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.18.71-061871-generic SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-drm",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.18.71-061871-generic SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-uvm",
+          "built": true,
+          "version": "",
+          "vermagic": "6.18.71-061871-generic SMP preempt mod_unload modversions"
+        },
+        {
+          "name": "nvidia-peermem",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "6.18.71-061871-generic SMP preempt mod_unload modversions"
+        }
+      ],
+      "kernel_packages": {
+        "linux-headers-6.18.71-061871-generic_6.18.71-061871.202612231524_amd64.deb": "5b6796872729e297ff0b3014f85bdf6fa31a010be42ea82409090ca22712863f",
+        "linux-headers-6.18.71-061871_6.18.71-061871.202612231524_all.deb": "ceff375b40acdf8c63c3afb391fa5f9523b88612ea20763f5e92c16749c07d2b"
+      },
+      "kernel_package_source": "https://kernel.ubuntu.com/mainline/v6.18.71/amd64/"
+    },
+    {
+      "evidence": "compile-only",
+      "result": "pass",
+      "kernel_release": "7.2.12+deb13-amd64",
+      "driver": "470.256.02",
+      "patch_upstream_commit": "b68e153b018bb0b5cd4cbd72cb66c84e3b7d18e9",
+      "compiler": "gcc-14 (Ubuntu 14.2.0-4ubuntu2~24.04.2) 14.2.0",
+      "kernel_compiler": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+      "compiler_warnings": 62,
+      "objtool_warnings": 0,
+      "modules": [
+        {
+          "name": "nvidia",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.2.12+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-modeset",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.2.12+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-drm",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.2.12+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-uvm",
+          "built": true,
+          "version": "",
+          "vermagic": "7.2.12+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-peermem",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.2.12+deb13-amd64 SMP preempt mod_unload"
+        }
+      ],
+      "kernel_packages": {
+        "linux-headers-7.2.12+deb13-amd64_7.2.12-1~bpo13+1_amd64.deb": "f4a0369d09122cf77410d651d7a1ecba8a861970013d566aafd79cdb7d261dd8",
+        "linux-headers-7.2.12+deb13-common_7.2.12-1~bpo13+1_all.deb": "8456354805802dd3f44839693e5eb966fc75ac1ef5af4a7ffb0b368245580ce5",
+        "linux-kbuild-7.2.12+deb13_7.2.12-1~bpo13+1_amd64.deb": "7b8867533c2fb100dacded82c2d2b4fc548841980f691b807d2d0b7d418f7356"
+      },
+      "kernel_package_source": "https://deb.debian.org/debian/pool/main/l/linux/"
+    },
+    {
+      "evidence": "compile-only",
+      "result": "pass",
+      "kernel_release": "7.3.8+deb13-amd64",
+      "driver": "470.256.02",
+      "patch_upstream_commit": "b68e153b018bb0b5cd4cbd72cb66c84e3b7d18e9",
+      "compiler": "gcc-14 (Ubuntu 14.2.0-4ubuntu2~24.04.2) 14.2.0",
+      "kernel_compiler": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+      "compiler_warnings": 62,
+      "objtool_warnings": 0,
+      "modules": [
+        {
+          "name": "nvidia",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.3.8+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-modeset",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.3.8+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-drm",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.3.8+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-uvm",
+          "built": true,
+          "version": "",
+          "vermagic": "7.3.8+deb13-amd64 SMP preempt mod_unload"
+        },
+        {
+          "name": "nvidia-peermem",
+          "built": true,
+          "version": "470.256.02",
+          "vermagic": "7.3.8+deb13-amd64 SMP preempt mod_unload"
+        }
+      ],
+      "kernel_packages": {
+        "linux-headers-7.3.8+deb13-amd64_7.3.8-1~bpo13+1_amd64.deb": "f9f25b14cc3e43bc24c2fb88b95d6b9e3bc6332053cfa430e50d3d615ae4cae2",
+        "linux-headers-7.3.8+deb13-common_7.3.8-1~bpo13+1_all.deb": "70c92333a9d097823b85ce7e4ede18fedbf0ef66463cef31c156cc95924de3b8",
+        "linux-kbuild-7.3.8+deb13_7.3.8-1~bpo13+1_amd64.deb": "63d6b6835ef38b4490a9f6a0cf11789eb055f530535a5e725d352933c426df45"
+      },
+      "kernel_package_source": "https://deb.debian.org/debian/pool/main/l/linux/"
+    }
+  ]
+}

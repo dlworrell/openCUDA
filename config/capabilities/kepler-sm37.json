@@ -1,0 +1,33 @@
+{
+  "protocol_version": 1,
+  "profile_id": "opencuda-kepler-sm37-draft",
+  "compute_capability": "3.7",
+  "operations": {
+    "ptx.generic-load-store": {
+      "capability": "native",
+      "reason": "PTX generic addressing is available from sm_20."
+    },
+    "ptx.shfl.sync": {
+      "capability": "native",
+      "reason": "PTX documents shfl.sync for sm_30 and higher; below sm_70 every thread named in the mask must reach it in convergence."
+    },
+    "ptx.lop3.b32": {
+      "capability": "lowerable",
+      "reason": "lop3 needs sm_50, and any constant truth table can be written with and, or, xor and not.",
+      "requires": "a constant truth table and no BoolOp form"
+    },
+    "tensor.matmul.bf16": {
+      "capability": "fallback",
+      "reason": "Kepler has no BF16 hardware.",
+      "requires": "a CPU implementation with the caller's rounding, and synchronized host copies"
+    },
+    "ptx.match.sync": {
+      "capability": "unsupported",
+      "reason": "match.sync needs sm_70 and has no reviewed replacement."
+    },
+    "binary.modern-cubin": {
+      "capability": "unsupported",
+      "reason": "Machine code built for a newer architecture cannot run on Kepler."
+    }
+  }
+}

@@ -18,7 +18,7 @@ The patch machinery under `patches/nvidia-r470/` preserves a reproducible path f
 
 The series pins an exact revision of the community-maintained `joanbm/nvidia-470xx-linux-mainline` patch project rather than following its moving branch. The initial pin is commit `b68e153b018bb0b5cd4cbd72cb66c84e3b7d18e9`, which includes the graduated Linux 7.3 compatibility patch.
 
-The canonical order is recorded in `patches/nvidia-r470/SERIES`. The NVIDIA `.run` payload is downloaded directly from NVIDIA and validated against the project-pinned SHA-256 before extraction.
+The canonical order is recorded in `patches/nvidia-r470/SERIES`. The NVIDIA `.run` payload is downloaded directly from NVIDIA and validated against the project-pinned SHA-512 before extraction. Each patch is checked against `PATCH-SHA256SUMS`, which records checksums without copying the patches.
 
 ## Validation ladder
 
@@ -44,6 +44,8 @@ A higher kernel number is not automatically preferable. The reference node shoul
 | 7.3 development line | `experimental` | early breakage detection only |
 
 These statuses describe openCUDA validation, not merely upstream patch availability.
+
+All four lines reached step 3, `build-tested`, on December 26, 2026. See [the status table](../patches/nvidia-r470/STATUS.md) and `scripts/r470/build-modules.sh`. Steps 4 to 7 need the K80 machine.
 
 ## Runtime validation minimum
 

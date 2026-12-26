@@ -123,7 +123,13 @@ def main(argv: list[str] | None = None) -> int:
     payload = json.loads(args.event.read_text(encoding="utf-8"))
     text, meta = extract(payload, args.event_name)
     policy = load_policy()
-    findings = scan_text(text, policy, source=meta["source_key"], include_media=True)
+    findings = scan_text(
+        text,
+        policy,
+        source=meta["source_key"],
+        include_media=True,
+        actor=meta["actor"],
+    )
     blocking = any(
         severity_at_least(item.severity, "warn", policy) for item in findings
     )

@@ -49,6 +49,9 @@ jobs:
               *) exit 1 ;;
             esac
           done < patches/nvidia-r470/SERIES
+          sums="$PWD/patches/nvidia-r470/PATCH-SHA256SUMS"
+          cd "/tmp/r470-upstream/$PATCH_UPSTREAM_PATH"
+          sha256sum --check --strict "$sums"
 
   kepler-build:
     name: K80 R470 module build unavailable

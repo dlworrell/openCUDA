@@ -1,5 +1,11 @@
 # R470 compatibility series changelog
 
+## 2026-12-26 — first build record
+
+- recorded a SHA-256 for every upstream patch, and check it after fetching;
+- added `scripts/r470/build-modules.sh`, which compiles the modules for one kernel and writes a JSON record;
+- compiled all five modules for Linux 6.12, 6.18, 7.2 and 7.3 without loading them.
+
 ## 2026-08-21 — initial openCUDA series
 
 - pinned NVIDIA driver 470.256.02;

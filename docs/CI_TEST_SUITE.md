@@ -140,6 +140,8 @@ If the author edits the same source object and the re-scan is clean, the associa
 
 The local scanner cannot inspect the pixels/audio of arbitrary images or video. Embedded media therefore produces a `review` finding and a moderator-review task, but not an automatic accusation or deletion. This ensures that explicit media cannot bypass the process while avoiding a blanket ban on legitimate benchmark plots, topology screenshots, or hardware photographs.
 
+A named review bot's own static badge is the one exception; see [Content moderation](CONTENT_MODERATION.md#embedded-media-limitation).
+
 A future external media-classification service may replace the manual media-review step only after a separate privacy/security/accuracy review.
 
 ## Moderation false-positive policy

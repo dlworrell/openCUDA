@@ -51,11 +51,51 @@ def _line_for(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
 
+_BADGE_TAG = re.compile(r"<(?:img|source)(?P<attributes>(?:\s+[a-z-]+=\"[^\"<>]*\")+)\s*/?>")
+_ATTRIBUTE = re.compile(r"([a-z-]+)=\"([^\"]*)\"")
+_BADGE_ATTRIBUTES = frozenset({"alt", "height", "media", "src", "srcset", "width"})
+
+
+def _without_trusted_badges(text: str, media: dict[str, Any], actor: str | None) -> str:
+    """Blank out badge images that a listed bot is known to add.
+
+    A tag is only removed when the actor is listed, every attribute is a known
+    harmless one, and every address is a plain image file directly under that
+    actor's badge folder. Anything else stays and is routed for review.
+    """
+
+    prefixes = tuple(
+        str(badge["url_prefix"])
+        for badge in media.get("trusted_badges", [])
+        if actor is not None and badge["actor"] == actor
+    )
+    if not prefixes:
+        return text
+
+    def trusted_url(url: str) -> bool:
+        return any(
+            url.startswith(prefix)
+            and re.fullmatch(r"[A-Za-z0-9_-]+\.(?:svg|png)", url[len(prefix) :]) is not None
+            for prefix in prefixes
+        )
+
+    def replace(match: re.Match[str]) -> str:
+        attributes = _ATTRIBUTE.findall(match.group("attributes"))
+        urls = [value for name, value in attributes if name in {"src", "srcset"}]
+        known = all(name in _BADGE_ATTRIBUTES for name, _ in attributes)
+        if known and urls and all(trusted_url(url) for url in urls):
+            return " " * len(match.group(0))
+        return match.group(0)
+
+    return _BADGE_TAG.sub(replace, text)
+
+
 def scan_text(
     text: str,
     policy: dict[str, Any],
     source: str = "input",
     include_media: bool = True,
+    actor: str | None = None,
 ) -> list[Finding]:
     normalized = normalize_text(text)
     findings: list[Finding] = []
@@ -100,15 +140,16 @@ def scan_text(
             re.compile(r"!\[[^\]]*\]\([^)]*\)", re.IGNORECASE),
             re.compile(r"<\s*(?:img|video|source)\b", re.IGNORECASE),
         )
+        media_text = _without_trusted_badges(text, media, actor)
         for pattern in media_patterns:
-            match = pattern.search(text)
+            match = pattern.search(media_text)
             if match:
                 findings.append(
                     Finding(
                         str(media["id"]),
                         "media",
                         str(media["severity"]),
-                        _line_for(text, match.start()),
+                        _line_for(media_text, match.start()),
                         source,
                     )
                 )

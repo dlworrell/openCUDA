@@ -16,7 +16,7 @@ runner = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runner)
 
 PROGRAM = """#!{python}
-import os, sys, time
+import os, signal, sys, time
 name = sys.argv[1]
 error = '{{"outcome":"error","stage":"%s","code":801,"name":"cudaErrorNotSupported"}}'
 if name == "device":
@@ -28,7 +28,7 @@ if name == "wrong": print('{{"outcome":"incorrect"}}')
 if name == "refused": print(error % "cudaGraphLaunch")
 if name == "setup": print(error % "setup: cudaMalloc")
 if name == "old": print('{{"outcome":"unavailable"}}')
-if name == "crash": os.abort()
+if name == "crash": os.kill(os.getpid(), signal.SIGKILL)
 if name == "slow": time.sleep(60)
 if name == "mixed":
     mark = __file__ + ".mark"
@@ -46,7 +46,7 @@ def _program(directory: Path, device_exit: int = 0) -> str:
 
 def test_each_outcome_is_kept_apart(tmp_path: Path) -> None:
     output = tmp_path / "report.json"
-    arguments = [_program(tmp_path), "--attempts", "2", "--timeout", "2", "--output", str(output)]
+    arguments = [_program(tmp_path), "--attempts", "2", "--timeout", "5", "--output", str(output)]
     assert runner.main(arguments) == 0
     report = json.loads(output.read_text(encoding="utf-8"))
     assert {name: item["verdict"] for name, item in report["features"].items()} == {

@@ -185,7 +185,7 @@ static void put_field(record *out, const char *name, long long value) {
     put_number(out, value);
 }
 
-static void put_text_field(record *out, const char *name, const char *value, size_t limit) {
+static void put_text_field(record *out, const char *name, size_t limit, const char *value) {
     put(out, ",\"");
     put(out, name);
     put(out, "\":");
@@ -219,13 +219,13 @@ static void open_trace(void) {
 }
 
 /* Finds a symbol, and refuses one that leads back into this library. */
-static void *resolve(void *library, const void *own_base, const char *name) {
+static void *resolve(void *library, const Dl_info *own, const char *name) {
     void *address = dlsym(library, name);
     Dl_info info;
     if (address == NULL) {
         return NULL;
     }
-    if (dladdr(address, &info) == 0 || info.dli_fbase == own_base) {
+    if (dladdr(address, &info) == 0 || info.dli_fbase == own->dli_fbase) {
         report("a symbol resolved to the probe itself and was refused");
         return NULL;
     }
@@ -262,7 +262,7 @@ static void initialize(void) {
         return;
     }
     /* POSIX defines the conversion from a dlsym result to a function pointer. */
-#define PROBE_RESOLVE(name, params) real.name = (name##_fn)resolve(library, own.dli_fbase, #name);
+#define PROBE_RESOLVE(name, params) real.name = (name##_fn)resolve(library, &own, #name);
     PROBE_SYMBOLS(PROBE_RESOLVE)
 #undef PROBE_RESOLVE
     if (real.cuInit == NULL) {
@@ -352,7 +352,7 @@ int cuDeviceGetName(char *name, int length, int device) {
     if (begin_call(&out, "cuDeviceGetName", result)) {
         put_field(&out, "device", device);
         if (result == 0 && name != NULL && length > 0) {
-            put_text_field(&out, "name", name, (size_t)length < 128 ? (size_t)length : 128);
+            put_text_field(&out, "name", (size_t)length < 128 ? (size_t)length : 128, name);
         }
         emit(&out);
     }
@@ -381,7 +381,7 @@ int cuDeviceGetUuid(probe_uuid *uuid, int device) {
     PROBE_FORWARD(result, cuDeviceGetUuid, (uuid, device));
     if (begin_call(&out, "cuDeviceGetUuid", result)) {
         put_field(&out, "device", device);
-        put_text_field(&out, "uuid", "redacted", 16);
+        put_text_field(&out, "uuid", 16, "redacted");
         emit(&out);
     }
     return result;
@@ -393,7 +393,7 @@ int cuDeviceGetUuid_v2(probe_uuid *uuid, int device) {
     PROBE_FORWARD(result, cuDeviceGetUuid_v2, (uuid, device));
     if (begin_call(&out, "cuDeviceGetUuid_v2", result)) {
         put_field(&out, "device", device);
-        put_text_field(&out, "uuid", "redacted", 16);
+        put_text_field(&out, "uuid", 16, "redacted");
         emit(&out);
     }
     return result;
@@ -406,7 +406,7 @@ int cuDeviceGetPCIBusId(char *bus_id, int length, int device) {
     if (begin_call(&out, "cuDeviceGetPCIBusId", result)) {
         put_field(&out, "device", device);
         if (result == 0 && bus_id != NULL && length > 0) {
-            put_text_field(&out, "pci_bus_id", bus_id, (size_t)length < 32 ? (size_t)length : 32);
+            put_text_field(&out, "pci_bus_id", (size_t)length < 32 ? (size_t)length : 32, bus_id);
         }
         emit(&out);
     }
@@ -444,7 +444,7 @@ int cuModuleLoadData(void **module, const void *image) {
     record out;
     PROBE_FORWARD(result, cuModuleLoadData, (module, image));
     if (begin_call(&out, "cuModuleLoadData", result)) {
-        put_text_field(&out, "image_kind", image_kind(image), 16);
+        put_text_field(&out, "image_kind", 16, image_kind(image));
         emit(&out);
     }
     return result;
@@ -457,7 +457,7 @@ int cuModuleLoadDataEx(void **module, const void *image, unsigned int option_cou
     PROBE_FORWARD(result, cuModuleLoadDataEx,
                   (module, image, option_count, options, option_values));
     if (begin_call(&out, "cuModuleLoadDataEx", result)) {
-        put_text_field(&out, "image_kind", image_kind(image), 16);
+        put_text_field(&out, "image_kind", 16, image_kind(image));
         put_field(&out, "option_count", option_count);
         emit(&out);
     }
@@ -489,7 +489,7 @@ int cuGetProcAddress(const char *symbol, void **address, int cuda_version, uint6
     }
     if (begin_call(&out, "cuGetProcAddress", result)) {
         if (symbol != NULL) {
-            put_text_field(&out, "requested", symbol, 128);
+            put_text_field(&out, "requested", 128, symbol);
         }
         put_field(&out, "cuda_version", cuda_version);
         emit(&out);

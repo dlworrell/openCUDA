@@ -27,4 +27,4 @@ def test_recorded_fields_match_the_source() -> None:
         fields = re.findall(r'put_(?:text_)?field\(&out, "(\w+)"', _body(symbol["name"]))
         assert sorted(fields) == sorted(symbol["recorded"] + symbol.get("redacted", []))
         for field in symbol.get("redacted", []):
-            assert f'"{field}", "redacted"' in _body(symbol["name"])
+            assert f'"{field}", 16, "redacted")' in _body(symbol["name"])

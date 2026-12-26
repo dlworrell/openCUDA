@@ -33,6 +33,28 @@ openCUDA must not assume that it can:
 - present eight independent K80 GPU memories as one physically coherent 96-GB VRAM space;
 - make a legacy driver secure merely by wrapping it.
 
+## Physical capability and openCUDA profiles
+
+[ADR-0001](adr/ADR-0001-truthful-capability.md) sets this boundary:
+
+| | Physical CUDA capability | openCUDA profile |
+|---|---|---|
+| Describes | What the GPU is | What openCUDA can offer on it |
+| Source | The NVIDIA driver | A reviewed file in `config/capabilities/` |
+| Example | `3.7` | `opencuda-kepler-sm37-draft` |
+| May be changed by openCUDA | Never | Through review |
+
+A profile gives each operation one of the four classes in the [architecture](ARCHITECTURE.md#5-capabilitylowering-layer). An operation that is not listed is `unsupported`. `lowerable` and `fallback` entries must say what they need to stay correct, and fallback also needs the caller's permission.
+
+To try it on a mock K80, run:
+
+```bash
+python -m opencuda.capability python/tests/fixtures/capability/request.json \
+  --profile config/capabilities/kepler-sm37.json
+```
+
+The command prints the decisions and exits with status 1, because the request includes operations that a K80 cannot provide.
+
 ## OpenCore/OCLP analogy
 
 The project borrows the *method*, not implementation code, from OpenCore/OCLP:

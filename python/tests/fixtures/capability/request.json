@@ -1,0 +1,16 @@
+{
+  "protocol_version": 1,
+  "device": {
+    "name": "Mock Tesla K80 GPU",
+    "compute_capability": "3.7",
+    "memory_bytes": 12884901888
+  },
+  "allow_fallback": false,
+  "operations": [
+    "ptx.generic-load-store",
+    "ptx.lop3.b32",
+    "tensor.matmul.bf16",
+    "binary.modern-cubin",
+    "operation.nobody-listed"
+  ]
+}

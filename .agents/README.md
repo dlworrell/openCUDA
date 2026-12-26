@@ -35,6 +35,12 @@ commit above. The tests of the skills run there. So does the check that keeps
 the files in the `references/shared/` folders identical, because each skill has
 its own copy of the ones it uses.
 
+`config/content-policy.json` leaves one copy, the `documentation-and-adrs`
+skill, out of the repository content scan. Its ADR template has a numbering
+placeholder that matches a blocked term, and the scanner can only skip whole
+files. Check that this is still needed each time you replace the folder.
+`python/tests/test_content_policy.py` keeps it the only copy that is skipped.
+
 To check for drift, from the top of this repository:
 
 ```sh

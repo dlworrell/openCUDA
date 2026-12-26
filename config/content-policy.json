@@ -42,6 +42,7 @@
       "config/content-policy.json",
       "scripts/ci/content_policy.py",
       "python/tests/test_content_policy.py",
+      ".agents/skills/documentation-and-adrs/SKILL.md",
       ".git/",
       ".venv/",
       "build/",

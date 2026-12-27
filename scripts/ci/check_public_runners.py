@@ -18,7 +18,11 @@ HOSTED = re.compile(
     r"macos-(?:latest|14|15|15-intel|26))"
 )
 # Existing governance delegation; changes require review of the called workflow.
-REUSABLE = {"dlworrell/AEMS/.github/workflows/aes-sec-001-distributed.yml@main"}
+REUSABLE = {
+    "dlworrell/AEMS/.github/workflows/aes-sec-001-distributed.yml@main",
+    # Runs on ubuntu-24.04. Change it together with the pin in catylist-conformance.yml.
+    "dlworrell/AEMS/.github/workflows/catylist-conformance-distributed.yml@0e924dec2c89a5cfe2616ab928f3d4c7ac087ec1",
+}
 
 
 def hosted(value: object) -> bool:

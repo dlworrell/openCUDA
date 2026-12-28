@@ -57,6 +57,8 @@ The offending text itself is not copied.
 
 Local CI can identify that Markdown/HTML embeds media but cannot determine what the pixels or audio contain. All embedded media therefore receives a non-accusatory manual-review signal.
 
+One exception is listed in `config/content-policy.json` under `trusted_badges`: a named review bot's own static badge image. It applies only when the author is that bot, the tag has nothing but ordinary image attributes, and every address is an image file directly in the listed folder. Any other picture in the same post, the same badge posted by someone else, and all text rules are still checked. Adding an entry follows the policy-change review below.
+
 A future media-classification integration must address privacy, retention, false-positive rate, service availability, security, and cost before becoming an automated enforcement dependency.
 
 ## Moderation policy changes

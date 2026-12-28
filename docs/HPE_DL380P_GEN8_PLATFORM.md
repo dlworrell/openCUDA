@@ -98,6 +98,28 @@ The platform inventory distinguishes:
 - `firmware-only` — common platform firmware independent of host OS;
 - `unknown` — not yet characterized.
 
+## Findings
+
+Checked December 26, 2026. The details, versions and gaps are in [the asset inventory](reference/HPE_DL380P_GEN8_ASSET_INVENTORY.md).
+
+### Slots, for the Cubix host card
+
+From HPE's [Maintenance and Service Guide](https://support.hpe.com/hpesc/public/api/document/c03254241), page 96:
+
+| Slot | Three-slot riser | Two-slot riser | Processor |
+|---|---|---|---|
+| 1, full length | PCIe 3.0 x16 | None | 1 |
+| 2 | PCIe 3.0 x8 | None | 1 |
+| 3 | PCIe 2.0, x8 connector with x4 lanes | None | 1, through the southbridge |
+| 4, full length | PCIe 3.0 x16 | PCIe 3.0 x16 | 2 |
+| 5 | PCIe 3.0 x8 | PCIe 3.0 x16 | 2 |
+| 6 | PCIe 3.0 x8 | None | 2 |
+
+- An x16 host card belongs in slot 1 or 4, or in slot 5 with the two-slot riser. Slots 4 to 6 work only with processor 2 installed.
+- The slot tells you which processor's memory is local. Slot 1 should be local to processor 1. Measure it all the same.
+- A card that draws more than 75 W needs HPE's power cable, up to 150 W.
+- The server is rated for air at 10 to 35 °C.
+
 ## Reference-host inventory
 
 The exact openCUDA host inventory will be recorded separately from the generic platform catalogue. Evidence should include, as applicable:
@@ -121,7 +143,7 @@ Do not publish host serial numbers, UUIDs, MAC addresses, IP addresses, drive se
 
 ## Validation state
 
-This document begins as a preservation framework. A component is not considered validated for the reference server until its exact PCI/USB/platform identity and installed firmware are measured on the machine.
+The catalogue is filled from public sources. Nothing has been measured on the server. A component is not considered validated for the reference server until its exact PCI/USB/platform identity and installed firmware are measured on the machine.
 
 ## Related work
 

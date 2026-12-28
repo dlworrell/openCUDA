@@ -90,3 +90,13 @@ Keep working sets resident on the GPUs, perform local reductions, and return com
 ## NUMA policy
 
 After measuring PCIe ownership, allocate pinned staging buffers and primary GPU-service threads from the NUMA node local to the CUBIX host interface whenever possible. Cross-socket QPI traffic should not be the default data path for GPU staging.
+
+## Vendor risk
+
+| Vendor | Risk | What to do |
+|---|---|---|
+| Cubix | High. No answer to telephone or email, and stale web pages. No evidence that it has closed | Treat it as orphaned but maintainable. Record part numbers, save the manuals, and find a spare host card and cable. See [Cubix vendor status](CUBIX_VENDOR_STATUS.md) |
+| HPE | Medium. The server is out of regular service packs, and some files need a sign-in | Keep versions and checksums. See [the inventory](reference/HPE_DL380P_GEN8_ASSET_INVENTORY.md) |
+| NVIDIA | High. The R470 driver no longer gets normal updates | Use pinned patches and tested kernels only. See [R470 compatibility](R470_KERNEL_COMPATIBILITY.md) |
+
+The steps that need this machine are in [the lab session guide](LAB_SESSION.md).

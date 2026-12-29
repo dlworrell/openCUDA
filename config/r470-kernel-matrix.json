@@ -2,29 +2,38 @@
   "schema_version": 1,
   "driver": "470.256.02",
   "patch_upstream_commit": "b68e153b018bb0b5cd4cbd72cb66c84e3b7d18e9",
+  "build_evidence": "patches/nvidia-r470/evidence/2026-12-26-module-builds.json",
   "kernels": [
     {
       "line": "6.12",
       "class": "lts",
       "openCUDA_status": "reference-candidate",
+      "validation_state": "build-tested",
+      "build_tested_release": "6.12.117+deb13-amd64",
       "hardware_validation_required": true
     },
     {
       "line": "6.18",
       "class": "lts",
       "openCUDA_status": "build-test-target",
+      "validation_state": "build-tested",
+      "build_tested_release": "6.18.71-061871-generic",
       "hardware_validation_required": true
     },
     {
       "line": "7.2",
       "class": "current-generation",
       "openCUDA_status": "build-test-target",
+      "validation_state": "build-tested",
+      "build_tested_release": "7.2.12+deb13-amd64",
       "hardware_validation_required": true
     },
     {
       "line": "7.3",
       "class": "development",
       "openCUDA_status": "experimental",
+      "validation_state": "build-tested",
+      "build_tested_release": "7.3.8+deb13-amd64",
       "hardware_validation_required": true
     }
   ]

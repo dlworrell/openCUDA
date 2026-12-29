@@ -1,5 +1,6 @@
 # Native build
 /build/
+/.cache/
 CMakeFiles/
 CMakeCache.txt
 compile_commands.json

@@ -43,6 +43,11 @@ fi
 mkdir -p "$PATCH_DST"
 cp "$CACHE/patch-upstream/$PATCH_UPSTREAM_PATH"/*.patch "$PATCH_DST"/
 
+(
+    cd "$PATCH_DST"
+    sha256sum --check --quiet --strict "$ROOT/patches/nvidia-r470/PATCH-SHA256SUMS"
+)
+
 printf '%s\n' "R470 inputs ready:" \
     "  NVIDIA runfile: $RUNFILE" \
     "  upstream patches: $PATCH_DST" \

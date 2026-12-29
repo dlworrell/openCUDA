@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "driver_api": "CUDA 11.x (R470)",
+  "issue": "https://github.com/dlworrell/openCUDA/issues/30",
+  "symbols": [
+    {"name": "cuInit", "kind": "discovery", "recorded": ["flags"]},
+    {"name": "cuDriverGetVersion", "kind": "discovery", "recorded": ["version"]},
+    {"name": "cuDeviceGetCount", "kind": "discovery", "recorded": ["count"]},
+    {"name": "cuDeviceGet", "kind": "discovery", "recorded": ["ordinal"]},
+    {"name": "cuDeviceGetName", "kind": "discovery", "recorded": ["device", "name"]},
+    {"name": "cuDeviceGetAttribute", "kind": "discovery", "recorded": ["device", "attribute", "value"]},
+    {"name": "cuDeviceGetUuid", "kind": "discovery", "recorded": ["device"], "redacted": ["uuid"]},
+    {"name": "cuDeviceGetUuid_v2", "kind": "discovery", "recorded": ["device"], "redacted": ["uuid"]},
+    {"name": "cuDeviceGetPCIBusId", "kind": "discovery", "recorded": ["device", "pci_bus_id"]},
+    {"name": "cuModuleLoadData", "kind": "module-observation", "recorded": ["image_kind"]},
+    {"name": "cuModuleLoadDataEx", "kind": "module-observation", "recorded": ["image_kind", "option_count"]},
+    {"name": "cuGetProcAddress", "kind": "lookup", "recorded": ["requested", "cuda_version"]}
+  ]
+}

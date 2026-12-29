@@ -9,6 +9,7 @@ option(OPENCUDA_BUILD_TESTS "Build native tests" ON)
 option(OPENCUDA_BUILD_SHARED "Build openCUDA libraries as shared libraries" OFF)
 option(OPENCUDA_ENABLE_ASM "Enable architecture-specific assembly primitives" ON)
 option(OPENCUDA_ENABLE_LEGACY_CUDA "Build the CUDA 11.x Kepler backend" OFF)
+option(OPENCUDA_BUILD_DRIVER_PROBE "Build the Linux Driver API tracing probe with the tests" ON)
 option(OPENCUDA_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
 set(CMAKE_C_STANDARD 17)
@@ -160,4 +161,42 @@ if(BUILD_TESTING AND OPENCUDA_BUILD_TESTS)
   add_executable(opencuda_cpp_api_test tests/test_cpp_api.cpp)
   target_link_libraries(opencuda_cpp_api_test PRIVATE openCUDA::cpp)
   add_test(NAME cpp_api COMMAND opencuda_cpp_api_test)
+
+  # Research tool for issue #30. It is a test target and is never installed.
+  if(OPENCUDA_BUILD_DRIVER_PROBE
+      AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    find_package(Threads REQUIRED)
+
+    add_library(opencuda_driver_probe SHARED src/probe/driver_probe.c)
+    add_library(opencuda_fake_driver SHARED tests/probe/fake_driver.c)
+    add_executable(opencuda_probe_app tests/probe/probe_app.c)
+    # Each one takes the driver's name, so they need separate directories.
+    set_target_properties(opencuda_driver_probe PROPERTIES
+      C_VISIBILITY_PRESET hidden
+      OUTPUT_NAME cuda
+      SUFFIX ".so.1"
+      LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_BINARY_DIR}/driver-probe>"
+    )
+    set_target_properties(opencuda_fake_driver PROPERTIES
+      OUTPUT_NAME cuda
+      SUFFIX ".so.1"
+      LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_BINARY_DIR}/fake-driver>"
+    )
+    foreach(target opencuda_driver_probe opencuda_fake_driver opencuda_probe_app)
+      target_link_libraries(${target} PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
+    endforeach()
+    # ISO C has no conversion between object and function pointers. POSIX does.
+    foreach(target opencuda_driver_probe opencuda_fake_driver opencuda_probe_app)
+      opencuda_target_warnings(${target})
+      target_compile_options(${target} PRIVATE -Wno-pedantic)
+      target_compile_definitions(${target} PRIVATE _GNU_SOURCE)
+    endforeach()
+
+    add_test(NAME driver_probe
+      COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/probe/run_probe_tests.sh"
+        $<TARGET_FILE:opencuda_probe_app>
+        $<TARGET_FILE_DIR:opencuda_driver_probe>
+        $<TARGET_FILE:opencuda_fake_driver>
+    )
+  endif()
 endif()

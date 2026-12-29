@@ -35,6 +35,14 @@ while IFS= read -r entry || [ -n "$entry" ]; do
 
 done < "$SERIES"
 
+# Every upstream patch has one recorded checksum, in the same order.
+listed=$(sed -n 's#^upstream/##p' "$SERIES")
+hashed=$(sed -n 's/^[0-9a-f]\{64\}  //p' "$ROOT/patches/nvidia-r470/PATCH-SHA256SUMS")
+if [ "$listed" != "$hashed" ]; then
+    echo "error: PATCH-SHA256SUMS does not match the upstream entries in SERIES" >&2
+    fail=1
+fi
+
 case "$PATCH_UPSTREAM_COMMIT" in
     [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;;
     *) echo "error: PATCH_UPSTREAM_COMMIT is not a pinned Git commit" >&2; fail=1 ;;

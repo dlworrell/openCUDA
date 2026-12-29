@@ -65,7 +65,7 @@ Every requested operation should eventually be classified as one of:
 - **fallback** — execute on another backend such as CPU when correctness is preserved;
 - **unsupported** — reject explicitly.
 
-Correctness takes precedence over pretending that old hardware implements features it does not have.
+Correctness takes precedence over pretending that old hardware implements features it does not have. [ADR-0001](adr/ADR-0001-truthful-capability.md) records the rules.
 
 ### 6. Scheduler and topology manager
 
@@ -79,7 +79,7 @@ The scheduler will model:
 - host-to-device bandwidth;
 - current memory pressure and work queue depth.
 
-Eight 12-GB devices remain eight physical memory domains. A future logical array abstraction may tile work across them, but must not report a false 96-GB single-GPU address space.
+Eight 12-GB devices remain eight physical memory domains. A future logical array abstraction may tile work across them, but must not report a false 96-GB single-GPU address space. The [memory model](MEMORY_MODEL.md) defines who may read and write each copy, and when.
 
 ## Process boundary
 

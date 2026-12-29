@@ -1,0 +1,47 @@
+{
+  "protocol_version": 1,
+  "device": {
+    "name": "Mock Tesla K80 GPU",
+    "compute_capability": "3.7",
+    "memory_bytes": 12884901888
+  },
+  "profile_id": "opencuda-kepler-sm37-draft",
+  "accepted": false,
+  "decisions": [
+    {
+      "operation": "ptx.generic-load-store",
+      "capability": "native",
+      "accepted": true,
+      "reason": "PTX generic addressing is available from sm_20.",
+      "requires": ""
+    },
+    {
+      "operation": "ptx.lop3.b32",
+      "capability": "lowerable",
+      "accepted": true,
+      "reason": "lop3 needs sm_50, and any constant truth table can be written with and, or, xor and not.",
+      "requires": "a constant truth table and no BoolOp form"
+    },
+    {
+      "operation": "tensor.matmul.bf16",
+      "capability": "fallback",
+      "accepted": false,
+      "reason": "needs CPU fallback, which this request does not allow; Kepler has no BF16 hardware.",
+      "requires": "a CPU implementation with the caller's rounding, and synchronized host copies"
+    },
+    {
+      "operation": "binary.modern-cubin",
+      "capability": "unsupported",
+      "accepted": false,
+      "reason": "Machine code built for a newer architecture cannot run on Kepler.",
+      "requires": ""
+    },
+    {
+      "operation": "operation.nobody-listed",
+      "capability": "unsupported",
+      "accepted": false,
+      "reason": "not listed in the profile",
+      "requires": ""
+    }
+  ]
+}

@@ -21,11 +21,18 @@ python3 tests/cuda_graph/run_graph_probe.py ./graph_probe --output graph-report.
 
 CUDA 11.4 failed here with the g++ 11 and 13 headers and worked with g++ 9. If the default compiler is too new, add `-ccbin g++-9`.
 
-Run it once for each GPU with `--device`. Follow [the lab session guide](../../docs/LAB_SESSION.md) first, because cooling comes before any GPU load. Keep the report with the exact kernel, driver and toolkit versions.
+| Option | Default | Meaning |
+|---|---:|---|
+| `--device` | 0 | The GPU to test |
+| `--attempts` | 20 | Separate processes for each feature |
+| `--repeat` | 100 | Launches inside one process, for the features that repeat |
+| `--timeout` | 60 | Seconds allowed for each process |
+
+Run it once for each GPU with `--device`. The one exception is `one_graph_per_device`, which uses **every** visible GPU on every run, whatever `--device` says. To limit it, set `CUDA_VISIBLE_DEVICES`. Follow [the lab session guide](../../docs/LAB_SESSION.md) first, because cooling comes before any GPU load. Keep the report with the exact kernel, driver and toolkit versions.
 
 ## What it tests
 
-Each feature does the same work with ordinary stream calls and as a graph, then compares every value. The steps give a different answer if they run in the wrong order. Each feature runs in its own process, 20 times by default, so a crash or a hang in one cannot hide another.
+Each feature does the same work with ordinary stream calls and as a graph, then compares every value. The steps give a different answer if they run in the wrong order. Each feature runs in its own process, 20 times unless you change `--attempts`, so a crash or a hang in one cannot hide another.
 
 The features are creating and destroying a graph, kernel nodes, explicit dependencies, copies in three directions, memset, host functions, repeated launches, stream capture, events before and after a launch, child graphs, changed kernel arguments, event nodes (CUDA 11.1), memory nodes (CUDA 11.4), and a separate graph on each GPU.
 

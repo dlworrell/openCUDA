@@ -6,13 +6,13 @@ Catalyst-File-ID: urn:uuid:b61896cc-4255-4b1e-914a-46a2b34f8bf7
 
 # CUDA driver probe
 
-This is a research tool for [issue #30](https://github.com/dlworrell/openCUDA/issues/30). On Linux it sits between a program and the CUDA driver library, records twelve calls, and passes each one on unchanged.
+This is a research tool for [issue #30](https://github.com/dlworrell/openCUDA/issues/30). On Linux it sits between a program and the CUDA driver library, records twelve calls, and passes each one on. Results come back unchanged, with one exception: `cuGetProcAddress` refuses any function outside the twelve. Programs that use the CUDA 11.3 or newer runtime look up most functions that way, so many of them will not run under the probe.
 
 **Recommendation: keep it a developer diagnostic.** It should not become a compatibility layer, an installed library, or part of the public openCUDA ABI. That follows [ADR-0001](adr/ADR-0001-truthful-capability.md): the probe reports what the driver said, and never changes the compute capability.
 
 ## Use it
 
-Build the project with tests on 64-bit Linux. The probe is `driver-probe/libcuda.so.1` in the build directory. It is never installed. Run one program with it:
+Build the project with tests on 64-bit Linux. The CMake option `OPENCUDA_BUILD_DRIVER_PROBE` is on by default, and has no effect on other systems or when tests are off. Set `-DOPENCUDA_BUILD_DRIVER_PROBE=OFF` to leave the probe out. The probe is `driver-probe/libcuda.so.1` in the build directory. It is never installed. Run one program with it:
 
 ```bash
 LD_LIBRARY_PATH="$PWD/build/driver-probe" \

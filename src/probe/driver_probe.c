@@ -2,8 +2,11 @@
  * Research tool for issue #30: records a small set of CUDA Driver API calls
  * and passes each one, unchanged, to the real driver library.
  *
- * It is a diagnostic, not a driver. It never changes a result, never reports a
- * different compute capability, and offers no symbol outside PROBE_SYMBOLS.
+ * It is a diagnostic, not a driver. It never reports a different compute
+ * capability, and offers no symbol outside PROBE_SYMBOLS. It returns the
+ * driver's results unchanged, except that cuGetProcAddress answers "not found"
+ * for any other symbol, even one that the driver has. So only programs that
+ * keep to the listed symbols can run under it.
  * docs/DRIVER_PROBE.md explains how to run it and what the risks are.
  */
 #include <dlfcn.h>

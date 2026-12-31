@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 # A failure here says nothing about graphs, so it is not counted against them.
-NOT_ABOUT_GRAPHS = ("setup:", "read:", "stream kernel launch")
+NOT_ABOUT_GRAPHS = ("setup:", "read:", "reference:", "stream kernel launch")
 
 
 def call(command: Sequence[str], timeout: float) -> dict[str, Any]:

@@ -4,7 +4,11 @@
 already in an inventory and reports what changed. Both keep addresses, sizes
 and SHA-256 values only. The files themselves are read and thrown away.
 
-The program obeys robots.txt, waits between requests, checks certificates, and
+Following links obeys robots.txt. An address that a person put in the ``listed``
+part of the configuration is read once even if robots.txt disallows it, because
+choosing one known page is not crawling. Its links are not followed.
+
+The program waits between requests, checks certificates, and
 stops at a bot check instead of trying to pass it.
 """
 
@@ -152,7 +156,11 @@ def crawl(
     exact_case: bool = False,
     log: Callable[[str], None] = lambda _: None,
 ) -> list[dict[str, Any]]:
-    """Follow links from ``starts``. Addresses in ``listed`` are read but not followed."""
+    """Follow links from ``starts``. Addresses in ``listed`` are read but not followed.
+
+    robots.txt applies to ``starts`` and to every link, but not to ``listed``. A
+    person chose those one by one, as they would in a browser.
+    """
     hosts = {urlsplit(start).hostname for start in starts}
     robots: dict[str, Robots] = {}
     records: dict[str, dict[str, Any]] = {}

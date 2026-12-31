@@ -81,9 +81,14 @@ struct Stream {
     Stream(const Stream &) = delete;
     Stream &operator=(const Stream &) = delete;
     void wait() const { check(cudaStreamSynchronize(handle), "cudaStreamSynchronize"); }
-    void step(unsigned int *data, unsigned int add) const {
+    // For ordinary work only, so a failure is not counted against graphs.
+    void wait_for_reference() const {
+        check(cudaStreamSynchronize(handle), "reference: cudaStreamSynchronize");
+    }
+    void step(unsigned int *data, unsigned int add,
+              const char *stage = "stream kernel launch") const {
         step_kernel<<<kCount / 128, 128, 0, handle>>>(data, kCount, add);
-        check(cudaGetLastError(), "stream kernel launch");
+        check(cudaGetLastError(), stage);
     }
 };
 
@@ -176,7 +181,7 @@ Outcome kernel_node(int) {
     const DeviceBuffer reference;
     const DeviceBuffer target;
     stream.step(reference.data, 5u);
-    stream.wait();
+    stream.wait_for_reference();
     Graph graph;
     graph.kernel(target.data, 5u);
     graph.run(stream);
@@ -190,7 +195,7 @@ Outcome dependencies(int) {
     for (unsigned int add = 1; add <= 4; ++add) {
         stream.step(reference.data, add);
     }
-    stream.wait();
+    stream.wait_for_reference();
     Graph graph;
     // Added out of order, so only the edges can give the right result.
     const cudaGraphNode_t fourth = graph.kernel(target.data, 4u);
@@ -286,7 +291,7 @@ Outcome repeated_launch(int repeat) {
         stream.step(reference.data, 1u);
         stream.step(reference.data, 2u);
     }
-    stream.wait();
+    stream.wait_for_reference();
     Graph graph;
     const cudaGraphNode_t first = graph.kernel(target.data, 1u);
     graph.kernel(target.data, 2u, {first});
@@ -306,11 +311,11 @@ Outcome stream_capture(int repeat) {
         stream.step(reference.data, 1u);
         stream.step(reference.data, 2u);
     }
-    stream.wait();
+    stream.wait_for_reference();
     check(cudaStreamBeginCapture(stream.handle, cudaStreamCaptureModeGlobal),
           "cudaStreamBeginCapture");
-    stream.step(target.data, 1u);
-    stream.step(target.data, 2u);
+    stream.step(target.data, 1u, "captured kernel launch");
+    stream.step(target.data, 2u, "captured kernel launch");
     cudaGraph_t captured = nullptr;
     check(cudaStreamEndCapture(stream.handle, &captured), "cudaStreamEndCapture");
     cudaGraphExec_t exec = nullptr;
@@ -337,7 +342,7 @@ Outcome events_around_launch(int repeat) {
         first.step(reference.data, 2u);
         first.step(reference.data, 3u);
     }
-    first.wait();
+    first.wait_for_reference();
     Graph graph;
     graph.kernel(target.data, 2u);
     graph.instantiate();
@@ -360,7 +365,7 @@ Outcome child_graph(int) {
     const DeviceBuffer target;
     stream.step(reference.data, 1u);
     stream.step(reference.data, 2u);
-    stream.wait();
+    stream.wait_for_reference();
     Graph child;
     child.kernel(target.data, 1u);
     Graph parent;
@@ -378,7 +383,7 @@ Outcome change_kernel_arguments(int) {
     const DeviceBuffer target;
     stream.step(reference.data, 1u);
     stream.step(reference.data, 8u);
-    stream.wait();
+    stream.wait_for_reference();
     Graph graph;
     const cudaGraphNode_t node = graph.kernel(target.data, 1u);
     graph.instantiate();
@@ -399,7 +404,7 @@ Outcome event_nodes(int) {
     const DeviceBuffer target;
     stream.step(reference.data, 1u);
     stream.step(reference.data, 2u);
-    stream.wait();
+    stream.wait_for_reference();
     Graph graph;
     const cudaGraphNode_t first = graph.kernel(target.data, 1u);
     cudaGraphNode_t record = nullptr;
@@ -426,7 +431,7 @@ Outcome memory_nodes(int) {
     const PinnedBuffer target(0u);
     Graph graph;
     int device = 0;
-    check(cudaGetDevice(&device), "cudaGetDevice");
+    check(cudaGetDevice(&device), "setup: cudaGetDevice");
     cudaMemAllocNodeParams params{};
     params.poolProps.allocType = cudaMemAllocationTypePinned;
     params.poolProps.location.type = cudaMemLocationTypeDevice;
@@ -449,10 +454,10 @@ Outcome memory_nodes(int) {
 // Each GPU gets its own buffer, graph and stream. Nothing is shared.
 Outcome one_graph_per_device(int repeat) {
     int count = 0;
-    check(cudaGetDeviceCount(&count), "cudaGetDeviceCount");
+    check(cudaGetDeviceCount(&count), "setup: cudaGetDeviceCount");
     Outcome all;
     for (int device = 0; device < count; ++device) {
-        check(cudaSetDevice(device), "cudaSetDevice");
+        check(cudaSetDevice(device), "setup: cudaSetDevice");
         const Outcome one = repeated_launch(repeat);
         all.expected.insert(all.expected.end(), one.expected.begin(), one.expected.end());
         all.actual.insert(all.actual.end(), one.actual.begin(), one.actual.end());

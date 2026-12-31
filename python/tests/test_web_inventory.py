@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
+from scripts.preservation import web_inventory
 from scripts.preservation.web_inventory import Robots, compare, crawl, main, read_page
 
 PAGES = {
@@ -86,3 +89,42 @@ def test_changes_are_described() -> None:
 def test_a_short_delay_is_refused() -> None:
     with pytest.raises(SystemExit):
         main(["--delay", "0", "check", "none.json"])
+
+
+def test_check_counts_changes_apart_from_unreachable_pages(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def record(name: str, status: str = "live", kind: str = "text/html") -> dict[str, Any]:
+        return {"url": f"https://a.test/{name}", "status": status, "type": kind, "sha256": "0"}
+
+    inventory = tmp_path / "inventory.json"
+    listed = [
+        record("same"), record("down"), record("moved"),
+        record("picture", kind="image/png"), record("old", status="gone"),
+    ]  # fmt: skip
+    inventory.write_text(json.dumps({"records": listed}), encoding="utf-8")
+    now = {
+        "https://a.test/same": record("same"),
+        "https://a.test/down": {"status": "unreachable"},
+        "https://a.test/moved": record("moved"),
+    }
+    visited: list[str] = []
+
+    def fetch(url: str, want_text: bool) -> dict[str, Any]:
+        visited.append(url)
+        return now[url]
+
+    monkeypatch.setattr(web_inventory, "fetch", fetch)
+    monkeypatch.setattr(web_inventory.time, "sleep", lambda _: None)
+    command = ["--delay", "1", "check", str(inventory)]
+    assert main(command) == 0
+    assert visited == list(now)
+    printed = capsys.readouterr().out
+    assert "down: could not be checked (unreachable)" in printed
+    assert "3 addresses, 0 changed, 1 not checked" in printed
+
+    now["https://a.test/moved"] = {"status": "gone", "http": 404}
+    assert main(command) == 1
+    printed = capsys.readouterr().out
+    assert "moved: was live, now gone" in printed
+    assert "3 addresses, 1 changed, 1 not checked" in printed

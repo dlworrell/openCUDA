@@ -111,6 +111,12 @@ def test_bad_or_empty_modules_are_refused(header: str) -> None:
     assert _refusal(lower_text(header))
 
 
+def test_a_target_with_a_letter_is_refused_and_not_a_crash() -> None:
+    result = lower_text(_module("ret;", target="sm_90a", version="8.0"))
+    assert _refusal(result)
+    assert "unsupported .target 'sm_90a'" in json.dumps(result.report)
+
+
 def test_scratch_blocks_keep_their_registers_apart() -> None:
     block = "{ .reg .b32 %t; mov.u32 %t, 1; mov.u32 %r1, %t; }"
     module = parse(_module(block + block))

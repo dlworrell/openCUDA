@@ -71,3 +71,19 @@ def test_no_device_gives_no_report(
     assert runner.main([_program(tmp_path, device_exit=1), "--output", str(output)]) == 2
     assert not output.exists()
     assert "no usable device" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("stage", "expected"),
+    [
+        ("reference: cudaStreamSynchronize", "inconclusive"),
+        ("stream kernel launch", "inconclusive"),
+        ("cudaStreamSynchronize", "rejected"),
+        ("captured kernel launch", "rejected"),
+    ],
+)
+def test_only_graph_work_counts_against_graphs(stage: str, expected: str) -> None:
+    assert f'"{stage}"' in SCRIPT.with_name("graph_probe.cu").read_text("utf-8")
+    answer = json.dumps({"outcome": "error", "stage": stage, "code": 1})
+    program = [sys.executable, "-c", f"print({answer!r})"]
+    assert runner.call(program, 30)["outcome"] == expected

@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 import re
 from pathlib import Path
 
 import pytest
+from scripts.preservation import hpe_repository
 from scripts.preservation.hpe_repository import (
     BASE,
     get,
+    main,
     merge,
     parse_xml,
     primary_list,
@@ -70,3 +74,55 @@ def test_the_manifest_follows_its_own_schema() -> None:
         assert record["source_url"].startswith("https://")
         assert (record["checksum"] is None) == (record["checksum_algorithm"] is None)
         assert record["redistribution_status"] != "allowed" or "in-tree" in record["support_class"]
+
+
+def _serve(monkeypatch: pytest.MonkeyPatch, listing_sha1: str) -> None:
+    index = INDEX.replace(b">ab<", f">{listing_sha1}<".encode())
+    files = {
+        BASE + "gen8/repodata/repomd.xml": index,
+        BASE + "gen8/repodata/p.gz": PACKED,
+        BASE + "gen8/p70.rpm": PACKAGE,
+    }
+    monkeypatch.setattr(hpe_repository, "get", files.__getitem__)
+    monkeypatch.setattr(hpe_repository.time, "sleep", lambda _: None)
+
+
+PACKAGE = b"a package"
+PACKED = gzip.compress(LISTING.replace(b">cd<", f">{hashlib.sha1(PACKAGE).hexdigest()}<".encode()))
+PACKED_SHA1 = hashlib.sha1(PACKED).hexdigest()
+
+
+@pytest.mark.parametrize("hashed", [False, True])
+def test_the_program_updates_the_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hashed: bool
+) -> None:
+    _serve(monkeypatch, PACKED_SHA1)
+    path = tmp_path / "manifest.json"
+    path.write_text('{"records": []}', encoding="utf-8")
+    assert main([str(path), "--repository", "gen8", "linux", *(["--hash"] if hashed else [])]) == 0
+    (record,) = json.loads(path.read_text("utf-8"))["records"]
+    sha1 = hashlib.sha1(PACKAGE).hexdigest()
+    if hashed:
+        assert record["checksum_algorithm"] == "sha256"
+        assert record["checksum"] == hashlib.sha256(PACKAGE).hexdigest()
+        assert record["notes"].endswith(f"matched HPE's sha1 {sha1}.")
+    else:
+        assert (record["checksum_algorithm"], record["checksum"]) == ("sha1", sha1)
+
+
+def test_a_wrong_checksum_stops_the_program(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "manifest.json"
+    path.write_text('{"records": []}', encoding="utf-8")
+    command = [str(path), "--repository", "gen8", "linux", "--hash"]
+    _serve(monkeypatch, "0" * 40)
+    with pytest.raises(ValueError, match="package list does not match its checksum"):
+        main(command)
+    _serve(monkeypatch, PACKED_SHA1)
+    monkeypatch.setattr(hpe_repository, "get", lambda url, get=hpe_repository.get: (
+        b"changed" if url.endswith(".rpm") else get(url)
+    ))  # fmt: skip
+    with pytest.raises(ValueError, match="does not match HPE's checksum"):
+        main(command)
+    assert path.read_text("utf-8") == '{"records": []}'

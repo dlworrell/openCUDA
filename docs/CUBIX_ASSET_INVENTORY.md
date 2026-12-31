@@ -73,4 +73,4 @@ python3 scripts/preservation/web_inventory.py crawl --config config/cubix-web-so
 
 `check` reads the live pages and documents again, and reports any that changed or disappeared. It exits with 1 if it finds one. A site that cannot be reached is reported, but does not count as gone. The `preservation-check` workflow runs it once a month.
 
-`crawl` waits two seconds between requests, obeys the robots file, and stops at a bot check. It never tries to pass one.
+`crawl` waits two seconds between requests, obeys the robots file for every link it follows, and stops at a bot check. Addresses listed by hand in the configuration are read once whatever the robots file says. It never tries to pass one.

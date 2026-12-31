@@ -90,7 +90,7 @@ If one run of a candidate is ineligible, the candidate is. Its samples and resul
 
 ## Report
 
-`schema` is `opencuda.energy-report`. It is one line of JSON with sorted keys and no spaces. `fingerprint` is the SHA-256 of that line without the `fingerprint` field and the final newline. It holds the whole input, one result per run, one per candidate, and `selected`, `fastest` and `pareto`. Results are rounded to nine decimal places. The Markdown is made from the JSON.
+`schema` is `opencuda.energy-report`. It is one line of JSON with sorted keys and no spaces. `fingerprint` is `sha256:` followed by the lowercase hexadecimal SHA-256 of that line without the `fingerprint` field and the final newline. It holds the whole input, one result per run, one per candidate, and `selected`, `fastest` and `pareto`. Results are rounded to nine decimal places. The Markdown is made from the JSON.
 
 ## For Catalyst EVO
 
